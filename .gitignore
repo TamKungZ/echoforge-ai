@@ -1,0 +1,30 @@
+# Maven build output
+target/
+
+# IDE / editor files
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Java logs / crash dumps
+*.log
+hs_err_pid*
+replay_pid*
+
+# Archives and temporary artifacts
+*.zip
+*.tar
+*.gz
+*.7z
+*.tmp
+
+# Local environment files
+.env
+.env.*
+
+*.csv
+*.txt
