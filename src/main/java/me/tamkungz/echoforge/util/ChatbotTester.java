@@ -1,13 +1,13 @@
 package me.tamkungz.echoforge.util;
 
+import java.util.Scanner;
+
 import me.tamkungz.echoforge.core.ChatbotManager;
 import me.tamkungz.echoforge.core.ChatbotProfile;
 
-import java.util.Scanner;
-
 public class ChatbotTester {
     public static void main(String[] args) {
-        String modelPath = args.length >= 1 ? args[0] : "models/checkpoint_epoch_1900.zip";
+        String modelPath = args.length >= 1 ? args[0] : "test-models/checkpoint_epoch_1900.zip";
         String profileName = args.length >= 2 ? args[1] : "Alice";
         String profilePrompt = args.length >= 3
                 ? args[2]
@@ -19,6 +19,7 @@ public class ChatbotTester {
         } catch (RuntimeException ex) {
             System.err.println("Failed to start chatbot: " + ex.getMessage());
             System.err.println("Usage: java ... ChatbotTester [modelPath] [profileName] [profilePrompt]");
+            System.err.println("Default modelPath tries: test-models/checkpoint_epoch_1900.zip");
             return;
         }
 

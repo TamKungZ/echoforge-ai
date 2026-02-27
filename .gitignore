@@ -16,7 +16,8 @@ hs_err_pid*
 replay_pid*
 
 # Archives and temporary artifacts
-*.zip
+.zip
+#*.zip
 *.tar
 *.gz
 *.7z
@@ -27,4 +28,5 @@ replay_pid*
 .env.*
 
 *.csv
-*.txt
+# *.txt
+.oth

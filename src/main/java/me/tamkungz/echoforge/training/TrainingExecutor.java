@@ -24,14 +24,20 @@ import java.util.*;
 public class TrainingExecutor {
     public static void main(String[] args) throws Exception {
         // Default values
-        String dataPath = "src/main/resources/dataset/gemini_data.csv";
-        String modelOutput = "src/main/resources/models/foundation_model.zip";
+        String dataPath = "src/test/resources/dataset/gemini_data.csv";
+        String modelOutput = "src/test/resources/models/foundation_model.zip";
         int numEpochs = 3000;
 
         // Override if args provided
         if (args.length >= 1) dataPath = args[0];
         if (args.length >= 2) modelOutput = args[1];
         if (args.length >= 3) numEpochs = Integer.parseInt(args[2]);
+
+        File outputFile = new File(modelOutput);
+        File outputDir = outputFile.getParentFile();
+        if (outputDir != null && !outputDir.exists() && !outputDir.mkdirs()) {
+            throw new IOException("Cannot create model output directory: " + outputDir.getAbsolutePath());
+        }
 
         // Model hyperparameters
         final int VECTOR_SIZE       = VocabularyHelper.getVocabularySize();
@@ -81,10 +87,8 @@ public class TrainingExecutor {
             System.out.println("Epoch " + epoch + " complete.");
 
             if (epoch % 100 == 0) {
-                String ckptPath = Paths.get(
-                        Paths.get(modelOutput).getParent().toString(),
-                        "checkpoint_epoch_" + epoch + ".zip"
-                ).toString();
+                String parent = Paths.get(modelOutput).getParent() == null ? "." : Paths.get(modelOutput).getParent().toString();
+                String ckptPath = Paths.get(parent, "checkpoint_epoch_" + epoch + ".zip").toString();
                 model.save(new File(ckptPath), true);
                 System.out.println("Checkpoint saved: " + ckptPath);
             }

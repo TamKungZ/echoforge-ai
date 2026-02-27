@@ -8,6 +8,8 @@ import me.tamkungz.echoforge.training.VocabularyHelper;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -22,13 +24,10 @@ public class ChatbotManager {
 
     /**
      * Load a model from a file within resources
-     * @param modelPath path, such as "models/foundation_model.zip"
+     * @param modelPath path, such as "test-models/foundation_model.zip" or filesystem path
      */
     public ChatbotManager(String modelPath) {
-        try (InputStream modelStream = getClass().getClassLoader().getResourceAsStream(modelPath)) {
-            if (modelStream == null) {
-                throw new FileNotFoundException("Model not found in resources: " + modelPath);
-            }
+        try (InputStream modelStream = openModelStream(modelPath)) {
             File temp = File.createTempFile("chatbot_model", ".zip");
             temp.deleteOnExit();
             Files.copy(modelStream, temp.toPath(), StandardCopyOption.REPLACE_EXISTING);
@@ -37,6 +36,43 @@ public class ChatbotManager {
         } catch (IOException e) {
             throw new RuntimeException("Failed to load model: " + e.getMessage(), e);
         }
+    }
+
+    private InputStream openModelStream(String modelPath) throws IOException {
+        String[] candidateResources = new String[] {
+                modelPath,
+                "test-models/" + stripLeadingSlash(modelPath),
+                "models/" + stripLeadingSlash(modelPath)
+        };
+
+        for (String candidate : candidateResources) {
+            InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(candidate);
+            if (resourceStream != null) {
+                return resourceStream;
+            }
+        }
+
+        Path[] candidateFiles = new Path[] {
+                Paths.get(modelPath),
+                Paths.get("src/test/resources/models", new File(modelPath).getName()),
+                Paths.get("src/main/resources/models", new File(modelPath).getName())
+        };
+
+        for (Path candidate : candidateFiles) {
+            if (Files.exists(candidate)) {
+                return Files.newInputStream(candidate);
+            }
+        }
+
+        throw new FileNotFoundException("Model not found in resources/filesystem: " + modelPath);
+    }
+
+    private String stripLeadingSlash(String text) {
+        if (text == null || text.isEmpty()) return text;
+        if (text.startsWith("/") || text.startsWith("\\")) {
+            return text.substring(1);
+        }
+        return text;
     }
 
     public void registerProfile(ChatbotProfile profile) {
